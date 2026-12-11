@@ -74,6 +74,18 @@ class DreamLand {
         `*Відправник:* ${escapeMarkdown(id)}\n` +
         `${wrappedMessage}` +
         `${title.trim()} успішно надіслано.`;
+    } else if (response.status === 403) {
+      // Bug gate (dreamland_code comm/bugs.cpp): "nobug" or "wait <seconds>".
+      const reason = await response.text().catch(() => '');
+      const wait = /^wait (\d+)/.exec(reason);
+      if (wait) {
+        const hours = Math.max(1, Math.ceil(Number(wait[1]) / 3600));
+        result =
+          'Забагато твоїх повідомлень про помилки виявилися задумом, тож поки що -- одне повідомлення на добу. ' +
+          `Наступне можна буде надіслати через ${hours} ${pluralUa(hours, 'годину', 'години', 'годин')}.`;
+      } else {
+        result = 'Боги заборонили тобі повідомляти про помилки.';
+      }
     } else {
       result = `Цей користувач Telegram не повʼязан з жодним персонажем. Використовуй *'режим телеграм'* у грі.`;
     }
