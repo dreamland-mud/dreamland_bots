@@ -263,8 +263,10 @@ class DreamLand {
     if (!response.ok) return 'Сталася помилка, спробуй пізніше.';
 
     const data = await response.json().catch(() => ({}));
-    const chars =
-      data.chars && data.chars.length ? data.chars.join(', ') : 'поки жодного';
+    // Roster entries are objects ({ name, level, remorts, class }), see
+    // account_roster_entry in accountservlet.cpp.
+    const names = (data.chars || []).map(c => (typeof c === 'string' ? c : c.name));
+    const chars = names.length ? names.join(', ') : 'поки жодного';
     const methods =
       data.identities && data.identities.length
         ? data.identities.map(i => i.type).join(', ')
